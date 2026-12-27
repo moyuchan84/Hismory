@@ -23,3 +23,6 @@ FAMILY_PW='비밀번호' node tools/crypt.mjs enc < family.json
 ```sh
 python3 -m http.server 8000
 ```
+
+## 수정할 때
+`assets/app.js`나 `style.css`를 바꾸면 `index.html`의 `?v=` 숫자를 올리세요. 브라우저가 예전 파일을 쓰는 것을 막습니다.
