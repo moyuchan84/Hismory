@@ -28,6 +28,7 @@
       <div class="tabs" role="tablist">
         <button id="tabFocus" role="tab">한 사람씩</button>
         <button id="tabTree" role="tab">전체 트리</button>
+        <button id="tabTable" role="tab">표</button>
       </div>
       <button id="logout" class="ghost" title="저장된 비밀번호를 지웁니다">잠금</button>
     </div>
@@ -46,9 +47,19 @@
       <button data-act="min">접기</button>
       <button data-act="out" aria-label="축소">－</button>
       <button data-act="in" aria-label="확대">＋</button>
-      <span>위가 윗세대 · 끌어서 이동 · 이름을 누르면 자세히</span>
+      <span>위가 윗세대 · 왼쪽이 손위(숫자는 출생 순서) · 끌어서 이동 · 이름을 누르면 자세히</span>
     </div>
     <div id="canvas"><div id="stage"></div></div>
+  </section>
+
+  <section id="table" hidden>
+    <div class="tools">
+      <select id="fGen" aria-label="세대 선택"></select>
+      <input id="fName" type="search" placeholder="이름·부모 이름으로 거르기" aria-label="표에서 거르기">
+      <span id="count"></span>
+      <span>제목을 누르면 정렬 · 이름을 누르면 자세히</span>
+    </div>
+    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
   </section>
 </div>
 <script src="assets/app.js"></script>

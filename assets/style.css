@@ -81,3 +81,22 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px;bo
 .node button.on{background:var(--c);color:#fff}.node button.on small{color:#fff}
 .toggle{font-size:12px;padding:1px 10px;margin-top:5px;border-radius:99px;position:relative;z-index:1}
 @media (max-width:520px){.amp{flex-basis:100%;line-height:1}}
+
+/* 출생 순서·연도 */
+.card .year{display:block;font-weight:700;font-size:14px;color:var(--c)}
+.card .rel{display:block;font-size:13px;font-weight:700}
+.siblings .tier+.tier{margin-top:16px}
+.node em{font-style:normal;font-size:10px;display:inline-block;min-width:15px;border:1px solid currentColor;border-radius:99px;margin-right:4px;vertical-align:1px}
+
+/* 표 */
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#table .tools input{width:240px;padding:8px 12px}
+.scroll{overflow:auto;max-height:calc(100dvh - 230px);min-height:360px;margin:0 16px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;white-space:nowrap}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--card);z-index:2}
+th button,td button{border:0;background:none;padding:2px 0;font-weight:700}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--card)}
+td:first-child{box-shadow:inset 5px 0 var(--c);z-index:1}
+thead th:first-child{z-index:3}
+@media (max-width:520px){.bar h1{flex-basis:100%}.tabs{margin-right:auto}}

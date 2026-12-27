@@ -38,6 +38,8 @@ function index() {
     if (f.spouse) spouseOf[f.spouse] = f.id;
     f.children.forEach(c => parentOf[c] = f.id);
   });
+  // 형제자매는 출생일 순(왼쪽·위가 손위), 생일을 모르면 뒤로
+  D.families.forEach(f => f.children.sort((a, b) => (born(a) || '9999').localeCompare(born(b) || '9999')));
   (function walk(id, g) {
     gen[id] = g;
     const f = fam[id];
@@ -52,17 +54,45 @@ const bloodOf = id => spouseOf[id] || id;       // 배우자라면 짝(혈족)
 const fmt = s => s.replaceAll('-', '.');
 const shortDate = p => p.solar ? fmt(p.solar) : p.lunar ? '음 ' + fmt(p.lunar) : '';
 
+const born = id => P(id).solar || P(id).lunar;
+const yearText = id => born(id) ? born(id).slice(0, 4) + '년생' : '생년 미상';
+
+/* ---------- 출생 순서와 호칭 ---------- */
+const ORDINAL = ['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째', '여덟째', '아홉째', '열째', '열한째', '열두째'];
+// 형제 중 생일을 모르는 사람이 있으면 순서를 매기지 않는다
+function order(id) {
+  const sibs = fam[parentOf[id]]?.children;
+  if (!sibs || !sibs.every(born)) return 0;
+  return sibs.indexOf(id) + 1;
+}
+function orderText(id) {
+  const n = order(id);
+  if (!n) return '';
+  const kid = P(id).sex === '남' ? '아들' : '딸';
+  return fam[parentOf[id]].children.length === 1 ? '외동' + kid : `${ORDINAL[n - 1]} (${kid})`;
+}
+const age = (me, other) => !born(me) || !born(other) ? 'unknown'
+  : born(other) < born(me) ? 'older' : born(other) > born(me) ? 'younger' : 'twin';
+function callName(me, other) {   // me가 other를 부르는 말
+  const boy = P(other).sex === '남', a = age(me, other);
+  if (a === 'unknown') return boy ? '남자 형제' : '여자 형제';
+  if (a === 'twin') return '쌍둥이';
+  if (a === 'younger') return boy ? '남동생' : '여동생';
+  if (P(me).sex === '남') return boy ? '형' : '누나';
+  return boy ? '오빠' : '언니';
+}
+
 /* ---------- 한 사람씩 보기 ---------- */
-function card(id, me) {
+function card(id, me, tag = '') {
   const p = P(id);
-  let dates = '';
+  let dates = `<span class="year">${yearText(id)}</span>`;
   if (me) {
     if (p.solar) dates += `<small>양력 ${fmt(p.solar)}</small>`;
     if (p.lunar) dates += `<small>음력 ${fmt(p.lunar)}</small>`;
     if (p.note) dates += `<div class="note">📝 ${esc(p.note)}</div>`;
-  } else dates = `<small>${shortDate(p)}</small>`;
+  } else dates += `<small>${shortDate(p)}</small>`;
   return `<button class="card${me ? ' me' : ''}" data-g="${gen[id]}" data-id="${esc(id)}">
-    <span class="badge">${gen[id]}세</span><b><i class="sex ${p.sex}"></i>${esc(p.name)}</b>${dates}</button>`;
+    <span class="badge">${gen[id]}세</span>${tag ? `<span class="rel">${tag}</span>` : ''}<b><i class="sex ${p.sex}"></i>${esc(p.name)}</b>${dates}</button>`;
 }
 
 const tier = (label, html) => `<div class="tier"><h2>${label}</h2><div class="row">${html}</div></div>`;
@@ -82,11 +112,15 @@ function renderFocus() {
     const pf = fam[up];
     html += tier('▲ 부모', card(up) + (pf.spouse ? card(pf.spouse) : '')) + arrow;
   }
-  html += tier('● 선택한 사람', card(id, true) + (partner ? '<span class="amp" title="배우자">♥</span>' + card(partner) : ''));
-  if (f?.children.length) html += arrow + tier(`▼ 자녀 ${f.children.length}명`, f.children.map(c => card(c)).join(''));
+  html += tier('● 선택한 사람', card(id, true, orderText(id)) + (partner ? '<span class="amp" title="배우자">♥</span>' + card(partner) : ''));
+  if (f?.children.length) html += arrow + tier(`▼ 자녀 ${f.children.length}명 · 먼저 태어난 순`, f.children.map(c => card(c, false, orderText(c))).join(''));
   if (up) {
     const sib = fam[up].children.filter(c => c !== id);
-    if (sib.length) html += `<div class="siblings">${tier('형제자매', sib.map(c => card(c)).join(''))}</div>`;
+    const group = (label, kinds) => {
+      const list = sib.filter(c => kinds.includes(age(id, c)));
+      return list.length ? tier(label, list.map(c => card(c, false, callName(id, c))).join('')) : '';
+    };
+    if (sib.length) html += `<div class="siblings">${group('손위 형제자매', ['older'])}${group('쌍둥이', ['twin'])}${group('손아래 동생', ['younger'])}${group('형제자매 (순서 미상)', ['unknown'])}</div>`;
   }
   $('#focus').innerHTML = html;
 }
@@ -95,7 +129,7 @@ function renderFocus() {
 function person(id, cls) {
   const p = P(id), y = (p.solar || p.lunar).slice(0, 4);
   return `<button class="p ${cls}${id === current ? ' on' : ''}" data-id="${esc(id)}">
-    <i class="sex ${p.sex}"></i>${esc(p.name)}<small>${y}</small></button>`;
+    ${cls !== 'sp' && order(id) ? `<em title="형제 중 ${order(id)}번째">${order(id)}</em>` : ''}<i class="sex ${p.sex}"></i>${esc(p.name)}<small>${y}</small></button>`;
 }
 function branch(id) {
   const f = fam[id], kids = f?.children || [], isOpen = open.has(id);
@@ -126,6 +160,37 @@ function defaultOpen() {
   open = new Set(D.families.filter(f => gen[f.id] < 30).map(f => f.id));
 }
 
+/* ---------- 표 ---------- */
+const COLS = [
+  ['name', '이름', id => P(id).name],
+  ['born', '출생(양력)', id => born(id), id => P(id).solar ? fmt(P(id).solar) : P(id).lunar ? '음 ' + fmt(P(id).lunar) : '미상'],
+  ['gen', '세대', id => String(gen[id]), id => gen[id] + '세'],
+  ['order', '형제 순서', id => order(id) ? String(order(id)).padStart(2, '0') : '', orderText],
+  ['sex', '성별', id => P(id).sex],
+  ['lunar', '음력', id => P(id).lunar, id => P(id).lunar ? fmt(P(id).lunar) : ''],
+  ['parent', '부모', id => parentOf[id] ? P(parentOf[id]).name : ''],
+  ['spouse', '배우자', id => { const s = spouseOf[id] || fam[id]?.spouse; return s ? P(s).name : ''; }],
+];
+let sortBy = 'born', sortDir = 1;
+function renderTable() {
+  const g = $('#fGen').value, q = $('#fName').value.replace(/\s/g, '');
+  const col = COLS.find(c => c[0] === sortBy);
+  const rows = Object.keys(D.people).filter(id => (!g || gen[id] == g) &&
+    (!q || [P(id).name, parentOf[id] ? P(parentOf[id]).name : ''].some(n => n.replace(/\s/g, '').includes(q))));
+  rows.sort((a, b) => {
+    const x = col[2](a), y = col[2](b);
+    if (!x || !y) return !x - !y;   // 빈 값은 항상 아래
+    return sortDir * x.localeCompare(y, 'ko') || born(a).localeCompare(born(b));
+  });
+  $('#table thead').innerHTML = `<tr>${COLS.map(([k, label]) =>
+    `<th aria-sort="${k !== sortBy ? 'none' : sortDir > 0 ? 'ascending' : 'descending'}"><button data-sort="${k}">${label}${k !== sortBy ? '' : sortDir > 0 ? ' ▲' : ' ▼'}</button></th>`).join('')}</tr>`;
+  $('#table tbody').innerHTML = rows.map(id => `<tr data-g="${gen[id]}">${COLS.map(([k, , val, show]) => {
+    const text = esc((show || val)(id));
+    return k === 'name' ? `<td><button data-id="${esc(id)}"><i class="sex ${P(id).sex}"></i>${text}</button></td>` : `<td>${text}</td>`;
+  }).join('')}</tr>`).join('');
+  $('#count').textContent = rows.length + '명';
+}
+
 /* ---------- 화면 전환 ---------- */
 function show(v) {
   view = v;
@@ -133,7 +198,10 @@ function show(v) {
   $('#tree').hidden = v !== 'tree';
   $('#tabFocus').setAttribute('aria-selected', v === 'focus');
   $('#tabTree').setAttribute('aria-selected', v === 'tree');
+  $('#table').hidden = v !== 'table';
+  $('#tabTable').setAttribute('aria-selected', v === 'table');
   if (v === 'focus') renderFocus();
+  else if (v === 'table') renderTable();
   else { reveal(current); renderTree(); centerOn(current); }
 }
 function select(id, v = 'focus') {
@@ -162,6 +230,10 @@ function start() {
   $('#title').textContent = document.title = D.title;
   const gens = [...new Set(Object.values(gen))].sort((a, b) => a - b);
   $('#legend').innerHTML = gens.map(g => `<span data-g="${g}">${g}세</span>`).join('');
+  $('#fGen').innerHTML = '<option value="">모든 세대</option>' + gens.map(g => `<option value="${g}">${g}세</option>`).join('');
+  $('#fGen').onchange = renderTable;
+  $('#fName').oninput = renderTable;
+  $('#tabTable').onclick = () => show('table');
   defaultOpen();
   // 처음 화면: 자녀가 가장 많은 30세 가정
   current = D.families.filter(f => gen[f.id] === 30).sort((a, b) => b.children.length - a.children.length)[0]?.id || D.root;
@@ -179,8 +251,10 @@ function start() {
     if (!e.target.closest('.search')) $('#results').hidden = true;
     const t = e.target.closest('[data-toggle]');
     if (t) { const id = t.dataset.toggle; open.has(id) ? open.delete(id) : open.add(id); renderTree(id); return; }
+    const th = e.target.closest('[data-sort]');
+    if (th) { sortDir = sortBy === th.dataset.sort ? -sortDir : 1; sortBy = th.dataset.sort; renderTable(); return; }
     const p = e.target.closest('[data-id]');
-    if (p) select(p.dataset.id, p.closest('#results') ? view : 'focus');
+    if (p) select(p.dataset.id, p.closest('#results') && view !== 'table' ? view : 'focus');
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (!act) return;
     if (act === 'all') open = new Set(D.families.map(f => f.id));
