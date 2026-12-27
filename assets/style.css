@@ -1,0 +1,83 @@
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17191d;--sub:#687080;--line:#c3c9d4;--accent:#2f6fed;
+  --g27:#6b4f3a;--g28:#8a5cc2;--g29:#4763c9;--g30:#0f8a8a;--g31:#2e8b3d;--g32:#c07800;--g33:#d2543a;--g34:#c2387a;
+  --m:#3b82f6;--f:#ec4899}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#1b1e25;--ink:#eceef2;--sub:#9aa3b2;--line:#3d4350;--accent:#7aa7ff;
+  --g27:#c29a7c;--g28:#b693e6;--g29:#8ea4f5;--g30:#3cc4c4;--g31:#5fc56e;--g32:#eaa93a;--g33:#f0806a;--g34:#ee72ab}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+input[type=password],input[type=search]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#lock{min-height:100dvh;display:grid;place-items:center;padding:20px}
+#lockForm{width:min(360px,100%);background:var(--card);border-radius:20px;padding:32px 24px;text-align:center;box-shadow:0 10px 40px #0002;display:grid;gap:12px}
+#lockForm h1{margin:0;font-size:22px}#lockForm p{margin:0;color:var(--sub)}
+#lockForm button{background:var(--accent);border:0;color:#fff;padding:12px;font-weight:700}
+.logo{font-size:48px}.keep{font-size:14px;color:var(--sub)}#err:not(:empty){color:#e5484d}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:19px;margin:0;flex:1}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:9px}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;font-weight:700}
+.ghost{font-size:13px;padding:6px 10px}
+.search{position:relative;margin-top:8px;max-width:520px}
+#results{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:60vh;overflow:auto;box-shadow:0 12px 30px #0003}
+#results button{width:100%;text-align:left;border:0;display:flex;justify-content:space-between;gap:10px}
+#results small{color:var(--sub)}#results li.none{padding:10px;color:var(--sub)}
+#legend{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+#legend span{flex:none;font-size:12px;color:#fff;background:var(--c);border-radius:99px;padding:2px 10px}
+@media (prefers-color-scheme:dark){#legend span,.badge{color:#111!important}}
+
+[data-g="27"]{--c:var(--g27)}[data-g="28"]{--c:var(--g28)}[data-g="29"]{--c:var(--g29)}[data-g="30"]{--c:var(--g30)}
+[data-g="31"]{--c:var(--g31)}[data-g="32"]{--c:var(--g32)}[data-g="33"]{--c:var(--g33)}[data-g="34"]{--c:var(--g34)}
+
+/* 한 사람씩 보기 */
+#focus{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--sub);margin-bottom:14px}
+.path button{padding:3px 9px;border-color:var(--c);border-radius:99px}
+.tier{text-align:center}
+.tier h2{font-size:13px;color:var(--sub);margin:0 0 8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.down{width:2px;height:28px;background:var(--line);margin:8px auto;position:relative}
+.down::after{content:"";position:absolute;left:-4px;bottom:-1px;border:5px solid transparent;border-top-color:var(--line);border-bottom:0}
+.card{border:1px solid var(--line);border-top:5px solid var(--c);background:var(--card);border-radius:14px;padding:10px 14px;min-width:148px;text-align:center}
+.card b{font-size:17px;display:block}
+.card small{display:block;color:var(--sub);font-size:12.5px}
+.sex{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:2px;background:var(--line)}
+.sex.남{background:var(--m)}.sex.여{background:var(--f)}
+.me{border:2px solid var(--c);border-top-width:8px;box-shadow:0 8px 28px #0002;min-width:220px;padding:16px}
+.me b{font-size:24px}.me small{font-size:14px}
+.badge{display:inline-block;background:var(--c);color:#fff;font-size:11px;border-radius:99px;padding:1px 8px;margin-bottom:4px}
+.note{font-size:12.5px;margin-top:8px;max-width:300px;text-align:left;border-top:1px dashed var(--line);padding-top:6px}
+.amp{align-self:center;color:var(--sub);font-size:20px}
+.siblings{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.siblings .card{min-width:0;padding:6px 12px}
+
+/* 전체 트리 */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px}
+.tools span{font-size:13px;color:var(--sub)}
+#canvas{overflow:auto;height:calc(100dvh - 210px);min-height:420px;cursor:grab;touch-action:pan-x pan-y}
+#canvas.drag{cursor:grabbing;user-select:none}
+#stage{display:inline-block;min-width:100%;padding:20px 40px 80px;text-align:center}
+#stage ul{display:flex;justify-content:center;margin:0;padding:22px 0 0;list-style:none;position:relative}
+#stage>ul{padding-top:0}
+#stage li{position:relative;padding:22px 7px 0;display:flex;flex-direction:column;align-items:center}
+#stage>ul>li{padding-top:0}
+#stage li li::before,#stage li li::after{content:"";box-sizing:border-box;position:absolute;top:0;width:50%;height:22px;border-top:2px solid var(--line)}
+#stage li li::before{left:0}
+#stage li li::after{right:0;border-left:2px solid var(--line)}
+#stage li li:only-child::before{display:none}
+#stage li li:only-child::after{border-top:0}
+#stage li li:first-child::before,#stage li li:last-child::after{border-top:0}
+#stage ul ul::before{content:"";position:absolute;left:50%;top:0;height:22px;border-left:2px solid var(--line)}
+.node{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:4px;display:flex;flex-direction:column;min-width:96px}
+.node button.p{border:0;background:none;padding:3px 8px;white-space:nowrap;border-radius:8px}
+.node button.p small{color:var(--sub);font-size:11px;margin-left:4px}
+.node button.sp{color:var(--sub);font-size:14px}
+.node button.on{background:var(--c);color:#fff}.node button.on small{color:#fff}
+.toggle{font-size:12px;padding:1px 10px;margin-top:5px;border-radius:99px;position:relative;z-index:1}
+@media (max-width:520px){.amp{flex-basis:100%;line-height:1}}

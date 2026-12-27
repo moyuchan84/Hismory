@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>우리 가족 가계도</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main id="lock">
+  <form id="lockForm">
+    <div class="logo">🌳</div>
+    <h1>우리 가족 가계도</h1>
+    <p>가족에게 받은 비밀번호를 입력해 주세요.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required autocapitalize="off">
+    <label class="keep"><input id="keep" type="checkbox" checked> 이 기기에서 기억하기</label>
+    <button>열기</button>
+    <p id="err" role="alert"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <div class="bar">
+      <h1 id="title"></h1>
+      <div class="tabs" role="tablist">
+        <button id="tabFocus" role="tab">한 사람씩</button>
+        <button id="tabTree" role="tab">전체 트리</button>
+      </div>
+      <button id="logout" class="ghost" title="저장된 비밀번호를 지웁니다">잠금</button>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="이름 검색" autocomplete="off">
+      <ul id="results" hidden></ul>
+    </div>
+    <div id="legend"></div>
+  </header>
+
+  <section id="focus"></section>
+
+  <section id="tree" hidden>
+    <div class="tools">
+      <button data-act="all">모두 펼치기</button>
+      <button data-act="min">접기</button>
+      <button data-act="out" aria-label="축소">－</button>
+      <button data-act="in" aria-label="확대">＋</button>
+      <span>위가 윗세대 · 끌어서 이동 · 이름을 누르면 자세히</span>
+    </div>
+    <div id="canvas"><div id="stage"></div></div>
+  </section>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
